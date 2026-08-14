@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Rush Space</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Arial', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #game-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        canvas {
+            display: block;
+        }
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+        #score {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4em;
+            font-weight: bold;
+            color: #fff;
+            pointer-events: none;
+        }
+        #high-score {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 1.5em;
+            color: #fff;
+            pointer-events: none;
+        }
+        #gem-count {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.5em;
+            color: #fff;
+            pointer-events: none;
+        }
+        /* Main menu overlay */
+        #main-menu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            pointer-events: auto;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        /* Titre animé */
+        #main-title {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #f7efed;
+            text-align: center;
+            pointer-events: none;
+            letter-spacing: 3px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;    /* vertical */
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .menu-buttons button {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #f7efed;
+            padding: 12px 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            pointer-events: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            text-align: left;
+        }
+        .menu-buttons button:hover {
+            background: #2a2a2a;
+            border-color: #555;
+        }
+        /* Game over overlay */
+        #game-over {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            pointer-events: auto;
+            z-index: 1001;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .game-over-box {
+            background: rgba(26, 26, 26, 0.9);
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            pointer-events: auto;
+        }
+        .game-over-box h2 {
+            color: #f7efed;
+            margin-top: 0;
+        }
+        .game-over-box p {
+            color: #ccc;
+            font-size: 1.2em;
+        }
+        .game-over-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .game-over-buttons button {
+            background: #1a1a1a;
+            border: 1px solid #555;
+            color: #f7efed;
+            padding: 12px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            pointer-events: auto;
+        }
+        .game-over-buttons button:hover {
+            background: #2a2a2a;
+            border-color: #888;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* Copyright permanent */
+        #copyright {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+  <script type="module" crossorigin src="/assets/index-Ct4g-pQC.js"></script>
+</head>
+<body>
+    <div id="game-container"></div>
+    <div id="ui-overlay">
+        <!-- HUD elements -->
+        <div id="score" class="hidden">0</div>
+        <div id="high-score" class="hidden">BEST: 0</div>
+        <div id="gem-count" class="hidden">💎 0</div>
+
+        <!-- Main menu -->
+        <div id="main-menu">
+            <div id="main-title">Rush Space</div>
+            <div class="menu-buttons">
+                <button id="play-btn">Play</button>
+                <button id="store-btn">Store</button>
+                <button id="options-btn">Options</button>
+                <button id="quit-btn">Quit</button>
+            </div>
+        </div>
+
+        <!-- Game over overlay -->
+        <div id="game-over">
+            <div class="game-over-box">
+                <h2>GAME OVER</h2>
+                <p>Score: <span id="final-score">0</span></p>
+                <p>Best: <span id="final-best">0</span></p>
+                <p>Gems: <span id="final-gems">0</span></p>
+                <div class="game-over-buttons">
+                    <button id="play-again-btn">Play Again</button>
+                    <button id="return-btn">Return</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright permanent -->
+        <div id="copyright">Maxence-villet - @2026 Copyright</div>
+    </div>
+</body>
+</html>
