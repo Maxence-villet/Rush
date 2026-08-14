@@ -80,12 +80,20 @@ export class Game {
         this.uiManager.showMainMenu();
 
 
-        this.audioManager.loadAllMusic('/menu.mp3', '/game.mp3')
-            .then(() => {
-                console.log('Musiques chargées');
-                this.audioManager.playMenuMusic();
-            })
-            .catch(err => console.error('Erreur de chargement des musiques', err));
+        this.audioManager.loadAllAudio(
+            '/menu.mp3',
+            '/game.mp3',
+            '/lane-switch.mp3',
+            '/gem.mp3',
+            '/gameover.mp3'   // nouveau fichier pour le game over
+        ).then(() => {
+            console.log('Audio chargé');
+            this.audioManager.playMenuMusic();
+        }).catch(err => {
+            console.warn('Utilisation du mode secours audio', err);
+            this.audioManager.enableFallbackMusic();
+            this.audioManager.playMenuMusic();
+        });
         // Gestion des entrées
         window.addEventListener('keydown', (e) => {
             if (e.code === 'Space') {
