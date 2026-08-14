@@ -7,6 +7,8 @@ import { CollectibleManager } from '../collectibles/CollectibleManager';
 import { CameraController } from '../scene/CameraController';
 import { Environment } from '../scene/Environment';
 import { PostProcessing } from '../postprocessing/PostProcessing';
+import { StarField } from '../scene/StarField';
+import { ShootingStars } from '../scene/ShootingStars';
 import { AudioManager } from '../audio/AudioManager';
 import { UIManager } from '../ui/UIManager';
 import { ProgressionManager } from '../progression/ProgressionManager';
@@ -26,6 +28,9 @@ export class Game {
     private audioManager: AudioManager;
     private uiManager: UIManager;
     private progression: ProgressionManager;
+
+    private starField: StarField;
+    private shootingStars: ShootingStars;
 
     private state: GameState = GameState.MENU;
     private score: number = 0;
@@ -50,6 +55,8 @@ export class Game {
         this.camera.lookAt(0, 0, 0);
 
         this.environment = new Environment(this.scene);
+        this.starField = new StarField(this.scene);
+        this.shootingStars = new ShootingStars(this.scene);
         this.progression = new ProgressionManager();
         this.trackSystem = new TrackSystem(this.scene, this.progression.getSelectedRoad().hue);
         this.player = new Player(this.scene);
@@ -186,13 +193,16 @@ export class Game {
         this.player.update(0, this.trackSystem);
     }
 
-    private update(deltaTime: number) {
+  private update(deltaTime: number) {
+        this.starField.update(this.camera.position);
+        this.shootingStars.update(deltaTime, this.camera.position);
         if (this.state !== GameState.PLAYING) return;
 
         this.currentSpeed = Math.min(INITIAL_SPEED + Math.floor(this.score / 50) * SPEED_RAMP_STEP, MAX_SPEED);
 
         const distanceMoved = this.currentSpeed * deltaTime;
         this.player.distance += distanceMoved;
+
 
         this.trackSystem.update(this.player.distance);
         this.obstacleManager.update(this.player.distance);
@@ -227,6 +237,9 @@ export class Game {
 
         this.player.update(deltaTime, this.trackSystem);
         this.cameraController.update(deltaTime);
+        this.starField.update(this.camera.position);
+        const cameraForward = this.camera.getWorldDirection(new THREE.Vector3());
+        this.shootingStars.update(deltaTime, this.camera.position);
 
         this.uiManager.updateScore(this.score);
         this.uiManager.updateHighScore(this.progression.getHighScore());
