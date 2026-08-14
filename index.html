@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>Rush Neon Runner</title>
+    <title>Rush Space</title>
     <style>
         body {
             margin: 0;
@@ -68,7 +68,7 @@
             height: 100%;
             background: rgba(0, 0, 0, 0.7);
             pointer-events: auto;
-            z-index: 1000;          /* au-dessus de tout */
+            z-index: 1000;
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -76,10 +76,36 @@
             padding: 20px;
             box-sizing: border-box;
         }
+        /* Titre animé */
+        #main-title {
+            position: absolute;
+            top: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #f7efed;
+            text-align: center;
+            pointer-events: none;
+            letter-spacing: 3px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% {
+                transform: translateX(-50%) translateY(0);
+            }
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+        }
         .menu-buttons {
             display: flex;
             flex-direction: column;    /* vertical */
             gap: 10px;
+            margin-bottom: 20px;
         }
         .menu-buttons button {
             background: #1a1a1a;
@@ -110,7 +136,7 @@
             backdrop-filter: blur(5px);
             -webkit-backdrop-filter: blur(5px);
             pointer-events: auto;
-            z-index: 1001;          /* encore plus haut */
+            z-index: 1001;
             display: none;
             justify-content: center;
             align-items: center;
@@ -156,6 +182,17 @@
         .hidden {
             display: none !important;
         }
+        /* Copyright permanent */
+        #copyright {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            z-index: 5;
+        }
     </style>
 </head>
 <body>
@@ -168,6 +205,7 @@
 
         <!-- Main menu -->
         <div id="main-menu">
+            <div id="main-title">Rush Space</div>
             <div class="menu-buttons">
                 <button id="play-btn">Play</button>
                 <button id="store-btn">Store</button>
@@ -189,6 +227,9 @@
                 </div>
             </div>
         </div>
+
+        <!-- Copyright permanent -->
+        <div id="copyright">Maxence-villet - @2026 Copyright</div>
     </div>
     <script type="module" src="/src/main.ts"></script>
 </body>
